@@ -57,9 +57,12 @@ async def first_to_complete(coros: abc.Iterable[abc.Coroutine[Any, Any, _T]]) ->
 
 
 def chunk(to_chunk: abc.Iterable[_T], chunk_length: int) -> abc.Generator[list[_T], None, None]:
-    list_to_chunk = list(to_chunk)
-    for i in range(0, len(list_to_chunk), chunk_length):
-        yield list_to_chunk[i:i + chunk_length]
+    if isinstance(to_chunk, (list, tuple)):
+        seq = to_chunk
+    else:
+        seq = list(to_chunk)
+    for i in range(0, len(seq), chunk_length):
+        yield list(seq[i:i + chunk_length]) if not isinstance(seq, list) else seq[i:i + chunk_length]
 
 
 def format_traceback(exc: BaseException, **kwargs: Any) -> str:
@@ -121,7 +124,7 @@ def create_nonce(chars: str, length: int) -> str:
 
 
 def deduplicate(iterable: abc.Iterable[_T]) -> list[_T]:
-    return list(OrderedDict.fromkeys(iterable).keys())
+    return list(dict.fromkeys(iterable))
 
 
 def task_wrapper(
